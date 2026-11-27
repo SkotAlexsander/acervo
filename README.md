@@ -1,60 +1,82 @@
 # Acervo
 
-Organizador de arquivos e pastas do celular. Uso pessoal — sem conta, sem nuvem,
-sem mandar nada pra lugar nenhum.
+Organizador de arquivos e pastas do celular, para uso pessoal: sem conta, sem nuvem, sem mandar nada para lugar nenhum. O mesmo código roda no navegador do PC (com um celular simulado) e como app Android (mexendo nos arquivos de verdade).
 
-Roda **no navegador do PC** (com uma memória de celular simulada, pra você ver e
-testar tudo agora) e **no celular como aplicativo Android** (aí sim mexendo nos
-arquivos de verdade). É o mesmo código nos dois casos.
+**Estado:** parado (desde ago/2026) · última mudança no código: 08/08/2026 (versão 1.1; o README ganhou capturas em 15/08/2026)
 
-**O APK existe e foi testado num Android de verdade** — ver "Instalar no celular".
+## Prints
 
 <p align="center">
   <img src="docs/imagens/01-inicio.png" width="220" alt="Início: busca, uso do armazenamento e atalhos">
-  <img src="docs/imagens/02-pastas.png" width="220" alt="Navegador de pastas, com tamanho e contagem de cada uma">
   <img src="docs/imagens/03-liberar-espaco.png" width="220" alt="Limpeza: o que dá pra recuperar, separando o que é seguro do que precisa da sua leitura">
   <img src="docs/imagens/04-espaco.png" width="220" alt="Onde foi meu espaço: as pastas que mais ocupam, em ordem">
 </p>
 
-> A terceira tela é a que resume o app. Ela separa **11,1 MB "recuperáveis com
+<sub>Estas são as capturas de 15/08/2026, feitas pelo próprio projeto (`npm run build`, servir `dist/`, 390×844). **Não foram refeitas em 27/11/2026**: este app é Vite + React e precisa de `npm install` para abrir, e a revisão de documentação não instala dependências de terceiros sem auditoria. Por isso não há `docs/prints/` aqui. Para refazer: `npm install`, `npm run build` e fotografar a pasta `dist/`.</sub>
+
+> A tela de Limpeza resume o app. Ela separa **11,1 MB "recuperáveis com
 > segurança"** (lixeira e cópias repetidas) dos **11,2 GB** em arquivos grandes e
-> dos 4,4 GB parados há mais de um ano — que aparecem na lista, mas com o aviso
-> de que *"o resto da lista precisa da sua leitura"*. Nenhum limpador de celular
-> faz essa distinção, e é ela que separa liberar espaço de perder coisa.
+> dos 4,4 GB parados há mais de um ano, que aparecem na lista com o aviso
+> de que *"o resto da lista precisa da sua leitura"*. É essa distinção que separa
+> liberar espaço de perder coisa.
 
----
+## O que tem pronto
 
-## Ver funcionando agora, no PC
+- Oito telas: Início, Pastas, Por tipo, Busca, Limpeza, Onde foi meu espaço, Lixeira, Ajustes (todas em `src/screens/`).
+- Renomear, mover, copiar, excluir para a lixeira com desfazer, renomear em lote, criar pasta.
+- `.zip` e PDF escritos à mão (`src/fs/zip.js`, `src/fs/pdf.js`), conversão de formatos, "deixar mais leve" e proteção com senha (AES-GCM via `crypto.subtle`).
+- Camada de arquivos com duas implementações: a simulada do PC (`mockProvider.js`) e a real do Android (`deviceProvider.js`).
+- Projeto Android (Capacitor) com o plugin de permissão "todos os arquivos" escrito à mão.
+- Bancadas em `testes/` (unidade, layout, funções, dedo, formatos e aparelho). Os números de agosto estão na seção Verificação, mais abaixo. **Não foram rodadas de novo em 27/11/2026**: até a de unidade importa `react`, que só existe depois do `npm install`.
+
+Não está publicado no GitHub Pages (o endereço `/acervo/` devolve 404) e não há APK nas Releases.
+
+## Onde parou e próximo passo
+
+Parou depois da quarta rodada de melhorias (08/08/2026), com o APK compilado, assinado e testado num **emulador** Android 16. O que ficou em aberto está em [`docs/melhorias.md`](docs/melhorias.md):
+
+1. Instalar num celular de verdade e usar com os próprios arquivos. Nunca rodou fora do emulador, e fabricantes como Xiaomi e Samsung mexem no armazenamento.
+2. Medir em escala real: o emulador tinha 21 arquivos, não 20 mil (varredura, índice e soma de pastas).
+3. Proteger um arquivo, fechar o app e abrir de novo dias depois.
+4. Abrir com o olho um PDF gerado pelo app.
+
+Próximo passo concreto: `npm run android:release`, instalar o APK num celular real e passar pelos quatro itens acima. Se passarem, publicar o APK nas Releases do GitHub.
+
+## Como rodar
+
+No PC, com dados de demonstração (nenhum arquivo do computador é lido ou alterado):
 
 ```bash
 npm install
-npm run dev
-```
-
-Abre `http://localhost:5173/`.
-
-O app aparece dentro de uma moldura de celular centralizada — porque é um app de
-celular, e mostrá-lo esticado em 1920px mentiria sobre como ele fica na mão.
-
-**No PC ele usa dados de demonstração:** uma árvore Android completa (DCIM, Download,
-WhatsApp, Documents, Music…) com ~520 arquivos, gerada por semente fixa. Renomear,
-mover, excluir e criar pasta funcionam de verdade e ficam gravados — recarregar a
-página mantém o que você fez. *Nenhum arquivo do seu computador é lido ou alterado.*
-Pra voltar tudo ao início: **Ajustes → Restaurar a demonstração**.
-
-Pra gerar a versão de produção:
-
-```bash
-npm run build     # sai em dist/
+npm run dev          # http://localhost:5173/
+npm run build        # versão de produção em dist/
 npm run preview
 ```
 
-O `dist/index.html` abre direto no navegador, sem servidor (o app usa rotas com `#`).
+O `dist/index.html` abre direto no navegador, sem servidor (o app usa rotas com `#`). Para voltar a demonstração ao início: **Ajustes → Restaurar a demonstração**.
 
-> As capturas deste README foram feitas **desse jeito**: `npm run build`, servir a
-> pasta `dist/`, fotografar em 390×844. São o app rodando, não montagem — os 522
-> arquivos e os 36,1 GB que aparecem nelas vêm da mesma semente fixa que você vai
-> ver ao rodar aí.
+Testes e APK:
+
+```bash
+npm run testar:unidade   # funções puras, sem navegador
+npm run testar           # as cinco bancadas (as de navegador precisam do npm run dev aberto)
+npm run android:release  # build + sync + APK assinado (passo a passo em docs/android.md)
+```
+
+## Stack e estrutura
+
+Vite 6 + React 18 + Capacitor 7. Sem framework de UI, sem biblioteca de ícones, de zip ou de PDF.
+
+```
+src/fs/          o contrato de sistema de arquivos e as duas implementações
+src/screens/     as telas
+src/components/  peças de interface e as folhas de cada ação
+src/state/       contexto, preferências, gestos, voltar
+src/styles/      tokens.css (fonte única do visual) + global.css
+android/         projeto Android (Capacitor), sem a chave de assinatura
+testes/          as bancadas
+docs/            android.md, decisoes.md, melhorias.md e as imagens
+```
 
 ---
 
@@ -195,15 +217,10 @@ de dizer sim e não fazer nada.
 
 ## Instalar no celular
 
-O APK assinado está pronto:
-
-```text
-Área de Trabalho \ Acervo - instalar no celular \ Acervo.apk      (3,5 MB)
-```
-
-Mande pro celular (cabo, Drive, Telegram — tanto faz) e toque nele. O Android
+Um APK assinado (3,5 MB) foi gerado em agosto de 2026, mas ficou fora do
+repositório e não está nas Releases. Gere com o comando abaixo e mande pro celular (cabo, Drive, Telegram — tanto faz) e toque nele. O Android
 avisa que vem de "fonte desconhecida"; é esperado pra qualquer app fora da Play
-Store. As instruções completas estão no `COMO INSTALAR.txt` da mesma pasta.
+Store.
 
 **Na primeira abertura o app mostra uma tela pedindo pra liberar o acesso.** Isso
 não é defeito: desde o Android 11 nenhum app enxerga o armazenamento sem uma
